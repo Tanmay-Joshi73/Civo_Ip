@@ -1,6 +1,10 @@
 import express from 'express';
-import os from 'os';
+import os from 'node:os';
+// import express from 'express';
+// import { NextFunction } from 'express-serve-static-core';
+// import os, { release } from 'os'
 const app = express();
+const PORT = Number(process.env.PORT) || 8000;
 const Locator = (req, res, next) => {
     const ipInfo = {
         // IP information
@@ -50,7 +54,20 @@ app.get('/system', Locator, (req, res) => {
     };
     res.send(Res);
 });
-app.listen(8000, '127.0.0.1', () => {
+const server = app.listen(8000, '0.0.0.0', () => {
     console.log("Server is started");
 });
+const shutdown = (signal) => {
+    console.log(`${signal} is received,Shutting down the server`);
+    server.close((error) => {
+        if (error) {
+            console.error('Shutdown error:', error);
+            process.exitCode = 1;
+            return;
+        }
+        console.log('HTTP server closed.');
+    });
+};
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 //# sourceMappingURL=index.js.map
